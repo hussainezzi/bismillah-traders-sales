@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bismillah Traders - Sales Report</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            color: #333;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        header {
+            background: linear-gradient(135deg, #1a237e, #283593);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        header h1 { font-size: 1.8em; margin-bottom: 5px; }
+        header .subtitle { opacity: 0.85; font-size: 0.95em; }
+        header .asof { font-size: 0.85em; opacity: 0.7; }
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .kpi-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+        .kpi-card .label { font-size: 0.85em; color: #666; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .kpi-card .value { font-size: 1.5em; font-weight: 700; color: #1a237e; }
+        .kpi-card .sub-value { font-size: 0.9em; color: #888; margin-top: 3px; }
+        .section {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .section h2 {
+            font-size: 1.2em;
+            color: #1a237e;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e8eaf6;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9em;
+        }
+        th {
+            background: #e8eaf6;
+            color: #1a237e;
+            text-align: left;
+            padding: 10px 12px;
+            font-weight: 600;
+        }
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #eee;
+        }
+        tr:hover td { background: #f5f5f5; }
+        .rank { color: #999; font-weight: 600; width: 30px; }
+        .amount { font-family: 'Courier New', monospace; font-weight: 600; color: #2e7d32; text-align: right; }
+        .qty { text-align: center; color: #666; }
+        .status-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+        .status-sale { background: #c8e6c9; color: #2e7d32; }
+        .status-draft { background: #fff3e0; color: #e65100; }
+        .monthly-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+        }
+        .month-card {
+            background: #f5f7ff;
+            border: 1px solid #e8eaf6;
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+        }
+        .month-card .month-name { font-size: 0.85em; color: #666; }
+        .month-card .month-value { font-size: 1.1em; font-weight: 700; color: #1a237e; margin-top: 4px; }
+        .footer {
+            text-align: center;
+            color: #999;
+            font-size: 0.8em;
+            padding: 15px;
+        }
+        @media (max-width: 600px) {
+            header { flex-direction: column; text-align: center; }
+            header h1 { font-size: 1.4em; }
+            .kpi-grid { grid-template-columns: 1fr 1fr; }
+            .kpi-card .value { font-size: 1.2em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <h1>📊 Bismillah Traders</h1>
+                <div class="subtitle">Sales Dashboard</div>
+            </div>
+            <div class="asof">As of: <span id="asof">2026-07-05 19:56</span></div>
+        </header>
+
+        <div class="kpi-grid" id="kpiGrid">
+            <div class="kpi-card">
+                <div class="label">Year Total</div>
+                <div class="value" id="yearTotal">Rs. 16,88,544</div>
+                <div class="sub-value" id="yearCount">6 orders</div>
+            </div>
+            <div class="kpi-card">
+                <div class="label">July 2026</div>
+                <div class="value" id="monthTotal">Rs. 0</div>
+                <div class="sub-value" id="monthCount">0 orders this month</div>
+            </div>
+            <div class="kpi-card">
+                <div class="label">Confirmed Sales</div>
+                <div class="value" id="confirmedSales">3</div>
+                <div class="sub-value">Orders in progress</div>
+            </div>
+            <div class="kpi-card">
+                <div class="label">In Draft</div>
+                <div class="value" id="draftCount">3</div>
+                <div class="sub-value">Pending confirmation</div>
+            </div>
+        </div>
+
+        <div class="section" id="monthlySection">
+            <h2>📅 Monthly Sales (2026)</h2>
+            <div class="monthly-grid" id="monthlyGrid"></div>
+        </div>
+
+        <div class="section" id="customersSection">
+            <h2>🏆 Top Customers</h2>
+            <table>
+                <thead><tr><th>#</th><th>Customer</th><th>Total Sales</th></tr></thead>
+                <tbody id="customersBody"></tbody>
+            </table>
+        </div>
+
+        <div class="section" id="productsSection">
+            <h2>🔥 Top Selling Products</h2>
+            <table>
+                <thead><tr><th>#</th><th>Product</th><th>Qty Sold</th><th>Total</th></tr></thead>
+                <tbody id="productsBody"></tbody>
+            </table>
+        </div>
+
+        <div class="section" id="updateSection">
+            <h2>🔄 Update Data</h2>
+            <p style="color: #666; margin-bottom: 12px;">This page is updated manually by the bot. To pull the latest data from Odoo, the bot re-generates this page and pushes to GitHub.</p>
+            <div style="font-size:0.85em; color:#999;">DB: Auto-updated from Odoo XML-RPC</div>
+        </div>
+
+        <div class="footer">
+            Bismillah Traders Sales Dashboard &bull; Powered by Odoo XML-RPC
+        </div>
+    </div>
+
+    <script>
+        // Data loaded inline — the entire page is regenerated by the bot
+        const data = {
+            month: "July 2026",
+            monthTotalFmt: "Rs. 0",
+            monthTotal: 0,
+            monthCount: 0,
+            yearTotalFmt: "Rs. 16,88,544",
+            yearTotal: 1688544,
+            yearCount: 6,
+            confirmedSales: 3,
+            draftCount: 3,
+            statusSummary: "draft: 3, sale: 3",
+            monthly: {"May 2026": "Rs. 52,650", "Jun 2026": "Rs. 16,35,894"},
+            topCustomers: [
+                { name: "Taher", total: "Rs. 6,22,440" },
+                { name: "Faisal Hooda", total: "Rs. 4,56,300" },
+                { name: "Raza Ali", total: "Rs. 3,08,880" },
+                { name: "Zafar Ahmed", total: "Rs. 2,45,700" },
+                { name: "Burhanuddin Tamba", total: "Rs. 55,224" }
+            ],
+            topProducts: [
+                { name: "4 Burner Stove With Oven", qty: 14, total: "Rs. 9,22,000" },
+                { name: "Roti Maker 60l", qty: 11, total: "Rs. 4,74,000" },
+                { name: "Paghri", qty: 5, total: "Rs. 45,000" },
+                { name: "Locker", qty: 4, total: "Rs. 2,200" }
+            ],
+            asof: "2026-07-05 19:56"
+        };
+
+        document.getElementById('asof').textContent = data.asof;
+        document.getElementById('yearTotal').textContent = data.yearTotalFmt;
+        document.getElementById('yearCount').textContent = data.yearCount + ' orders';
+        document.getElementById('monthTotal').textContent = data.monthTotalFmt;
+        document.getElementById('monthCount').textContent = data.monthCount + ' orders this month';
+        document.getElementById('confirmedSales').textContent = data.confirmedSales;
+        document.getElementById('draftCount').textContent = data.draftCount;
+
+        // Monthly grid
+        const monthlyGrid = document.getElementById('monthlyGrid');
+        Object.entries(data.monthly).forEach(([m, v]) => {
+            const div = document.createElement('div');
+            div.className = 'month-card';
+            div.innerHTML = `<div class="month-name">${m}</div><div class="month-value">${v}</div>`;
+            monthlyGrid.appendChild(div);
+        });
+
+        // Customers table
+        const customersBody = document.getElementById('customersBody');
+        data.topCustomers.forEach((c, i) => {
+            customersBody.innerHTML += `<tr><td class="rank">${i+1}</td><td>${c.name}</td><td class="amount">${c.total}</td></tr>`;
+        });
+
+        // Products table
+        const productsBody = document.getElementById('productsBody');
+        data.topProducts.forEach((p, i) => {
+            productsBody.innerHTML += `<tr><td class="rank">${i+1}</td><td>${p.name}</td><td class="qty">${p.qty}</td><td class="amount">${p.total}</td></tr>`;
+        });
+    </script>
+</body>
+</html>
